@@ -15,7 +15,7 @@ async function test(name, fn) {
 }
 
 // Load sw.js in a sandbox with fake caches/fetch, and capture its event handlers.
-function loadSW({ online = true, cacheNames = [] } = {}) {
+function loadSW({ online = true, cacheNames = [], responder = null } = {}) {
   const stores = {}; cacheNames.forEach(n => { stores[n] = new Map(); });
   const handlers = {};
   const keyOf = k => (typeof k === 'string' ? k : k.url);
@@ -31,6 +31,7 @@ function loadSW({ online = true, cacheNames = [] } = {}) {
     self: { addEventListener: (t, f) => { handlers[t] = f; }, location: { origin: 'https://aariv.me' }, skipWaiting: async () => {}, clients: { claim: async () => {} } },
     caches, URL,
     fetch: async req => { fetchCalls.push(req.url); if (!online) throw new TypeError('Failed to fetch');
+      if (responder) return responder(req);
       return { ok: true, body: 'net:' + req.url, clone() { return { body: 'net:' + req.url }; } }; },
   };
   vm.runInNewContext(read('sw.js'), sandbox);
@@ -94,6 +95,23 @@ function fire(h, type, extra) {
     const s = loadSW();
     assert.equal(fire(s.handlers, 'fetch', { request: { method: 'GET', url: 'https://www.cancer.org/x', mode: 'navigate' } }).response, null);
     assert.equal(fire(s.handlers, 'fetch', { request: { method: 'POST', url: 'https://aariv.me/Screentalk/', mode: 'cors' } }).response, null);
+  });
+
+  await test('a navigation to a non-index path never overwrites the cached index.html', async () => {
+    const s = loadSW();
+    await fire(s.handlers, 'install').waited;
+    assert.equal(s.stores[s.CACHE].get('index.html'), 'cached:index.html');
+    await fire(s.handlers, 'fetch', { request: { method: 'GET', url: 'https://aariv.me/Screentalk/other-page', mode: 'navigate' } }).response;
+    await new Promise(r => setImmediate(r));
+    assert.equal(s.stores[s.CACHE].get('index.html'), 'cached:index.html');
+    assert.equal(s.stores[s.CACHE].get('https://aariv.me/Screentalk/other-page').body, 'net:https://aariv.me/Screentalk/other-page');
+  });
+
+  await test('a 206 partial response is never cached', async () => {
+    const s = loadSW({ responder: async req => ({ ok: true, status: 206, body: 'partial', clone() { return { body: 'partial' }; } }) });
+    await fire(s.handlers, 'install').waited;
+    await fire(s.handlers, 'fetch', { request: { method: 'GET', url: 'https://aariv.me/Screentalk/js/app.js', mode: 'no-cors' } }).response;
+    assert.equal(s.stores[s.CACHE].has('https://aariv.me/Screentalk/js/app.js'), false);
   });
 
   await test('app.js registers sw.js only over http(s), so opening index.html from disk makes no request', () => {

@@ -566,4 +566,6 @@ require('./devpost-claims.test.js');
 require('./uspstf-audit.test.js');
 require('./resources.test.js');
 require('./links.test.js');
+require('./eval.test.js');
+require('./boundaries.test.js');
 require('./docs.test.js');

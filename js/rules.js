@@ -95,9 +95,11 @@
   var STATUS_ORDER = [STATUS.TALK_NOW, STATUS.OPTION, STATUS.INFO, STATUS.UPCOMING, STATUS.PAST];
 
   function num(v) {
-    if (v === '' || v === null || v === undefined || typeof v === 'boolean') return NaN;
-    var n = Number(v);
-    return isFinite(n) ? n : NaN;
+    if (typeof v === 'number') return isFinite(v) ? v : NaN;
+    if (typeof v !== 'string') return NaN;
+    var s = v.trim();
+    if (!/^-?\d+(\.\d+)?$/.test(s)) return NaN;
+    return Number(s);
   }
 
   /** pack-years = packs per day x years smoked (ACS definition). */
@@ -313,6 +315,7 @@
    */
   function quitRule(smoking, quitYears) {
     if (smoking !== 'former') return null;
+    if (quitYears === '' || quitYears == null) return null;   // blank is unknown, not "just quit"
     var q = num(quitYears);
     if (!(q >= 0)) return null;
     return q <= 15 ? 'within' : 'over';
@@ -368,6 +371,10 @@
    * returns { topics: [...], notes: [...], timeline: [...] }
    */
   function evaluate(person, l) {
+    try { return evaluateInner(person, l); }
+    catch (e) { return { topics: [], notes: [], timeline: [] }; }
+  }
+  function evaluateInner(person, l) {
     person = person || {};
     l = lang(l);
     var T = TEXT[l];

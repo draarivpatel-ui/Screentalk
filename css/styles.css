@@ -21,7 +21,6 @@
 }
 * { box-sizing: border-box; }
 html {
-  scroll-behavior: smooth;
   scrollbar-color: #b8b0a2 var(--bg);
   scrollbar-width: thin;
 }

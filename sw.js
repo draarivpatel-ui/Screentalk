@@ -28,9 +28,12 @@ self.addEventListener('fetch', function (e) {
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  var key = req.mode === 'navigate' ? 'index.html' : req;
+  // Only directory-index navigations may refresh the cached shell page; a navigation
+  // to another same-origin path must never overwrite the index.html cache entry.
+  var isIndex = url.pathname.slice(-1) === '/' || url.pathname.slice(-11) === '/index.html';
+  var key = req.mode === 'navigate' && isIndex ? 'index.html' : req;
   e.respondWith(fetch(req).then(function (res) {
-    if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
+    if (res.ok && res.status !== 206) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(key, copy); }); }
     return res;
   }).catch(function () {
     return caches.match(key, { ignoreSearch: true }).then(function (r) { return r || caches.match('./'); });

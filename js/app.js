@@ -32,8 +32,14 @@
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY));
       if (s && Array.isArray(s.people)) {
+        var seen = {};
+        var people = s.people.slice(0, 30).map(function (p) { return C.sanitizePerson(p, R.packYears); });
+        people.forEach(function (p) {
+          while (!p.id || seen[p.id]) p.id = 'p' + Math.random().toString(36).slice(2, 10);
+          seen[p.id] = true;
+        });
         return {
-          people: s.people.slice(0, 30).map(function (p) { return C.sanitizePerson(p, R.packYears); }),
+          people: people,
           habits: s.habits && typeof s.habits === 'object' ? s.habits : {}
         };
       }
@@ -298,7 +304,7 @@
     $('save-btn').textContent = S('saveEdit');
     $('cancel-edit').classList.remove('hidden');
     showError('', null);
-    form.scrollIntoView({ behavior: 'smooth' });
+    form.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth' });
     fields.label.focus({ preventScroll: true });
   }
 
@@ -688,7 +694,7 @@
     state.people = C.demoFamily(names).map(function (p) { p.id = uid(); return C.sanitizePerson(p, R.packYears); });
     save(); renderAll();
     announce(S('demoLoaded'));
-    $('summary').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    $('summary').scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'nearest' });
   });
 
   var resizeTimer = null, lastW = window.innerWidth;

@@ -250,8 +250,9 @@
   function choose(state, index) {
     if (isDone(state)) return state;
     var r = ROUNDS[state.round];
-    var o = r.options[index];
-    if (!o) return state;
+    var o = (typeof index === 'number' && index === Math.floor(index) && index >= 0 &&
+      Object.prototype.hasOwnProperty.call(r.options, index)) ? r.options[index] : null;
+    if (!o || typeof o !== 'object') return state;
     var mood = clamp(state.mood + MOOD[o.quality]);
     return {
       parent: state.parent, order: state.order,

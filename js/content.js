@@ -277,19 +277,29 @@
 
   // ---------- Saved-data hygiene ----------
   function str(v, max) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, '').trim().slice(0, max); }
+  function numVal(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (typeof v !== 'string') return null;
+    var s = v.trim();
+    return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+  }
   function numStr(v, lo, hi) {
-    if (v === '' || v == null) return '';
-    var n = Number(v);
-    return isFinite(n) && n >= lo && n <= hi ? String(n) : '';
+    var n = numVal(v);
+    return n !== null && n >= lo && n <= hi ? String(n) : '';
   }
   /** Clean one saved person so bad or old localStorage data can never break the page. */
   function sanitizePerson(raw, packYearsFn) {
+    try { return sanitizePersonInner(raw, packYearsFn); }
+    catch (e) { return sanitizePersonInner({}, packYearsFn); }
+  }
+  function sanitizePersonInner(raw, packYearsFn) {
     raw = raw && typeof raw === 'object' ? raw : {};
-    var age = parseInt(raw.age, 10);
+    var rawAge = numVal(raw.age);
+    var age = rawAge === null ? NaN : Math.floor(rawAge);
     var smoking = raw.smoking === 'never' || raw.smoking === 'former' || raw.smoking === 'current' ? raw.smoking : (raw.smokes ? 'current' : 'never');
     var fam = raw.prostateFamily === 'none' || raw.prostateFamily === 'one' || raw.prostateFamily === 'multiple' ? raw.prostateFamily : (raw.fatherBrotherProstateUnder65 ? 'one' : 'none');
     var p = {
-      id: str(raw.id, 40) || 'p' + Math.random().toString(36).slice(2, 10),
+      id: str(raw.id, 40).replace(/[^\w-]/g, '') || 'p' + Math.random().toString(36).slice(2, 10),
       label: str(raw.label, 24) || 'Family member',
       age: age >= 0 && age <= 120 ? age : 0,
       breasts: !!raw.breasts, cervix: !!raw.cervix,
@@ -305,7 +315,8 @@
     if (!p.uterus && !p.cervix) p.menopause = false;
     if (p.quitYears !== '' && Number(p.quitYears) > p.age) p.quitYears = '';
     var py = packYearsFn ? packYearsFn(p.ppd, p.years) : 0;
-    p.packYears = smoking === 'never' ? 0 : (py || (Number(raw.packYears) >= 0 && Number(raw.packYears) <= 400 ? Number(raw.packYears) : 0));
+    var rawPy = numVal(raw.packYears);
+    p.packYears = smoking === 'never' ? 0 : (py || (rawPy !== null && rawPy >= 0 && rawPy <= 400 ? rawPy : 0));
     return p;
   }
 
@@ -313,11 +324,20 @@
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function icsDate(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
   function icsStamp(d) { return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()) + 'T' + pad(d.getUTCHours()) + pad(d.getUTCMinutes()) + pad(d.getUTCSeconds()) + 'Z'; }
-  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); }
+  function icsEscape(s) { return String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n').replace(/\r/g, '\\n'); }
+  function icsByteLen(ch) { var c = ch.codePointAt(0); return c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4; }
   function fold(line) {
     var out = [];
-    while (line.length > 74) { out.push(line.slice(0, 74)); line = ' ' + line.slice(74); }
-    out.push(line);
+    var cur = '';
+    var len = 0;
+    for (var i = 0; i < line.length;) {
+      var ch = String.fromCodePoint(line.codePointAt(i));
+      var l = icsByteLen(ch);
+      if (len + l > 74) { out.push(cur); cur = ' ' + ch; len = 1 + l; }
+      else { cur += ch; len += l; }
+      i += ch.length;
+    }
+    out.push(cur);
     return out.join('\r\n');
   }
   /** opts = { title, description, date (Date, all-day), now (Date), uid } */
@@ -326,7 +346,7 @@
     var lines = [
       'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ScreenTalk//Family screening reminder//EN', 'CALSCALE:GREGORIAN',
       'BEGIN:VEVENT',
-      'UID:' + (opts.uid || 'screentalk') + '@screentalk.local',
+      'UID:' + (String(opts.uid || 'screentalk').replace(/[^\w.-]/g, '') || 'screentalk') + '@screentalk.local',
       'DTSTAMP:' + icsStamp(opts.now || new Date()),
       'DTSTART;VALUE=DATE:' + icsDate(day),
       'DTEND;VALUE=DATE:' + icsDate(next),
