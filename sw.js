@@ -7,10 +7,10 @@
  * caches that belong to other apps on the same domain are never touched.
  * Bump VERSION whenever the SHELL list changes.
  */
-var VERSION = 'st-9';
+var VERSION = 'st-10';
 var CACHE = 'screentalk-' + VERSION;
 var SHELL = ['./', 'index.html', 'css/styles.css', 'js/i18n.js', 'js/rules.js', 'js/content.js',
-  'js/app.js', 'js/rehearse.js', 'js/rehearse-ui.js'];
+  'js/divergence-lab.js', 'js/app.js', 'js/rehearse.js', 'js/rehearse-ui.js'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));

@@ -318,7 +318,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--da
 /* Print: just the plan */
 @media print {
   h1, h2, h3, .claim { font-family: var(--sans); }
-  .topbar, .hero, .disclaimer, #talk, #rehearse, #game, #habits, #person-form, .plan-tools, .empty, .person-actions, .footer, .skip, #timeline-section, .tracker .btn, .more summary, #plan .section-head p { display: none !important; }
+  .topbar, .hero, .disclaimer, #talk, #rehearse, #game, #habits, #lab, #person-form, .plan-tools, .empty, .person-actions, .footer, .skip, #timeline-section, .tracker .btn, .more summary, #plan .section-head p { display: none !important; }
   .print-only { display: block !important; }
   .print-head { font-size: .85rem; border-bottom: 1px solid #ccc; padding-bottom: 8px; }
   .more > *:not(summary) { display: block !important; }
@@ -375,6 +375,50 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--da
 .sheet-note { margin: 3px 0 0; font-size: 8.5pt; color: #333; }
 .sheet-checked { font-weight: 600; }
 .sheet-foot { margin: 4px 0 0; padding-top: 3px; border-top: 1px solid #ccc; font-size: 7.2pt; line-height: 1.15; color: #444; }
+
+/* ---------- Guideline comparison lab ---------- */
+.lab-card { padding: 18px; }
+.lab-row { margin-bottom: 12px; }
+.lab-label { font-weight: 700; font-size: .9rem; display: block; margin-bottom: 6px; }
+.lab-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px 18px; align-items: end; margin-bottom: 14px; }
+.lab-slider { font-size: .88rem; font-weight: 600; display: block; margin-bottom: 4px; }
+.lab-slider b { font-variant-numeric: tabular-nums; }
+.lab-slider-wrap input[type="range"] { width: 100%; min-height: 28px; accent-color: var(--brand); }
+.lab-slider-wrap select { width: 100%; min-height: 40px; }
+.lab-quit-wrap .check { font-size: .88rem; }
+.lab-count { font-weight: 700; margin: 4px 0 12px; }
+.lab-table-wrap { overflow-x: auto; }
+.lab-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.lab-table th { text-align: left; font-size: .8rem; color: var(--muted); border-bottom: 2px solid var(--line); padding: 6px 8px; }
+.lab-table td { border-bottom: 1px solid var(--line); padding: 8px; vertical-align: top; }
+.lab-table tr.lab-focus td { background: #f0fdfa; }
+.lab-topic-src { color: var(--muted); font-size: .85rem; }
+.lab-next { margin: 12px 0 8px; }
+.lab-chart svg { width: 100%; height: auto; display: block; }
+.lab-chart circle[tabindex]:focus { outline: none; stroke: var(--accent); stroke-width: 3.5; }
+.lab-legend i.lab-sw-acs { background: #0f766e; }
+.lab-legend i.lab-sw-us { background: #475569; opacity: .85; }
+.lab-legend i.lab-sw-div { background: #f59e0b; opacity: .55; }
+.lab-legend i.lab-sw-ms { background: #fff; border: 2.4px solid #0f766e; border-radius: 50%; width: 12px; height: 12px; }
+.lab-legend i.lab-sw-stop { background: none; border: 1.4px dashed #92400e; }
+.lab-bar { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.lab-digest { font-size: .85rem; color: var(--muted); word-break: break-all; margin: 0 0 8px; }
+.lab-digest code { color: var(--ink); font-size: .78rem; }
+.lab-actions { margin-top: 0; }
+.lab-status { margin-top: 8px; }
+.lab-link-label { display: block; font-size: .85rem; font-weight: 600; margin-top: 10px; }
+#lab-link { width: 100%; font-size: .8rem; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: #fafaf9; }
+.lab-tests { margin-top: 14px; }
+.lab-h3 { font-size: 1rem; margin: 0 0 8px; }
+.lab-test-line { font-weight: 700; margin: 8px 0 6px; }
+.lab-test-list { margin: 0; padding-left: 22px; font-size: .85rem; column-count: 2; }
+.lab-ok { color: #065f46; }
+.lab-fail { color: var(--danger); font-weight: 700; }
+.lab-nonus { margin-top: 8px; }
+@media (max-width: 560px) {
+  .lab-test-list { column-count: 1; }
+  .lab-controls { grid-template-columns: 1fr; }
+}
 
 /* ---------- Language switch + Spanish review note ---------- */
 .topbar .lang-switch { gap: 6px; flex-wrap: nowrap; }

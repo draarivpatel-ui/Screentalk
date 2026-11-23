@@ -568,4 +568,5 @@ require('./resources.test.js');
 require('./links.test.js');
 require('./eval.test.js');
 require('./boundaries.test.js');
+require('./divergence-lab.test.js');
 require('./docs.test.js');

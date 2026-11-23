@@ -765,6 +765,9 @@
   startGame(false);
   navCue();
 
+  // Guideline comparison lab: mounts itself and un-hides #lab only when js/divergence-lab.js loaded.
+  if (window.ScreenTalkLab && window.ScreenTalkLab.mount) window.ScreenTalkLab.mount('lab', 'lab-root');
+
   // ---------- Offline ----------
   // After one online visit the app opens with no connection (sw.js: network first, cache fallback).
   // Only over http(s); opening index.html from disk skips it.
