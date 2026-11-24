@@ -570,3 +570,4 @@ require('./eval.test.js');
 require('./boundaries.test.js');
 require('./divergence-lab.test.js');
 require('./docs.test.js');
+require('./revamp.test.js');

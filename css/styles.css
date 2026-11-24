@@ -116,7 +116,7 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: var(--da
 .chip {
   border: 1px solid #968f85; background: #fff; border-radius: 6px; padding: 7px 14px; min-height: 40px;
   font: inherit; font-size: .88rem; font-weight: 600; cursor: pointer;
-  transition: background-color .16s var(--ease-out), border-color .16s var(--ease-out), transform .16s var(--ease-out);
+  transition: transform .16s var(--ease-out);
 }
 .chip:active { transform: translateY(1px); }
 .chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }

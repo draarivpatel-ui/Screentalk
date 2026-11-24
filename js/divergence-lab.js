@@ -310,10 +310,11 @@
     var out = [];
     for (var i = 0; i < s.length; i++) {
       var c = s.charCodeAt(i);
-      if (c >= 0xd800 && c <= 0xdbff && i + 1 < s.length) {
-        var d = s.charCodeAt(i + 1);
+      if (c >= 0xd800 && c <= 0xdbff) {
+        var d = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
         if (d >= 0xdc00 && d <= 0xdfff) { c = 0x10000 + ((c - 0xd800) << 10) + (d - 0xdc00); i++; }
-      }
+        else c = 0xfffd;
+      } else if (c >= 0xdc00 && c <= 0xdfff) c = 0xfffd;
       if (c < 0x80) out.push(c);
       else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 63));
       else if (c < 0x10000) out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
@@ -362,11 +363,21 @@
   }
 
   // ---------- Canonical JSON (sorted keys, so the digest is stable) ----------
-  function canonical(v) {
+  function canonical(v, seen) {
+    if (v === undefined || typeof v === 'function') return undefined;
     if (v === null || typeof v !== 'object') return JSON.stringify(v);
-    if (Array.isArray(v)) return '[' + v.map(canonical).join(',') + ']';
-    var keys = Object.keys(v).sort();
-    return '{' + keys.map(function (k) { return JSON.stringify(k) + ':' + canonical(v[k]); }).join(',') + '}';
+    seen = seen || [];
+    if (seen.indexOf(v) >= 0) throw new Error('cyclic structure cannot be canonicalized');
+    seen.push(v);
+    var out;
+    if (Array.isArray(v)) {
+      out = '[' + v.map(function (x) { var c = canonical(x, seen); return c === undefined ? 'null' : c; }).join(',') + ']';
+    } else {
+      var keys = Object.keys(v).filter(function (k) { return canonical(v[k], seen) !== undefined; }).sort();
+      out = '{' + keys.map(function (k) { return JSON.stringify(k) + ':' + canonical(v[k], seen); }).join(',') + '}';
+    }
+    seen.pop();
+    return out;
   }
 
   // ---------- Guideline brief exporter ----------
@@ -411,7 +422,7 @@
   /** CSV cell safety: neutralize spreadsheet formulas and quote text that needs it. */
   function csvCell(v) {
     var s = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
-    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     if (/[",\r\n\t]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }
