@@ -412,7 +412,7 @@
   function verify(payload) {
     if (!payload || typeof payload !== 'object' || typeof payload.digest !== 'string') return false;
     if (!/^[0-9a-f]{64}$/.test(payload.digest)) return false;
-    var copy = {};
+    var copy = Object.create(null);
     Object.keys(payload).forEach(function (k) { if (k !== 'digest') copy[k] = payload[k]; });
     return sha256hex(canonical(copy)) === payload.digest;
   }
@@ -422,7 +422,7 @@
   /** CSV cell safety: neutralize spreadsheet formulas and quote text that needs it. */
   function csvCell(v) {
     var s = String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '');
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    if (typeof v !== 'number' && /^[\s\p{Cf}\p{Cc}]*[=+\-@\t\r]/u.test(s.normalize('NFKC'))) s = "'" + s;
     if (/[",\r\n\t]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
     return s;
   }

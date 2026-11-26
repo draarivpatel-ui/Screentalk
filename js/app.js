@@ -382,7 +382,8 @@
     var y = top;
     rows.forEach(function (r) {
       var maxLen = narrow ? 9 : 18;
-      var name = r.person.label.length > maxLen ? r.person.label.slice(0, maxLen - 1) + '\u2026' : r.person.label;
+      var labelChars = Array.from(String(r.person.label));
+      var name = labelChars.length > maxLen ? C.codePointSlice(r.person.label, maxLen - 1) + '\u2026' : String(r.person.label);
       add('text', { x: 8, y: y + 17, 'font-size': 15, 'font-weight': 700, fill: '#1d2433' }, name + ' (' + r.person.age + ')');
       var blockTop = y + headH;
       var blockH = r.bands.length * rowH;

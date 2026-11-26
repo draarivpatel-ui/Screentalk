@@ -8,6 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const L = require('../js/divergence-lab.js');
 const R = require('../js/rules.js');
+const C = require('../js/content.js');
 const I = require('../js/i18n.js');
 
 let passed = 0, failed = 0;
@@ -37,7 +38,13 @@ test('sha256: 120-byte message matches node:crypto', () => assert.equal(L.sha256
 test('sha256: 10 KB message matches node:crypto', () => { const s = 'x'.repeat(10240); assert.equal(L.sha256(s), crypto.createHash('sha256').update(s).digest('hex')); });
 test('sha256: embedded NUL and control bytes match node:crypto', () => { const s = 'a\0b\n\tc\rd'; assert.equal(L.sha256(s), crypto.createHash('sha256').update(s, 'utf8').digest('hex')); });
 test('sha256: non-ASCII input is UTF-8 encoded and matches node:crypto', () => { const s = 'Detección del cáncer · '; assert.equal(L.sha256(s), crypto.createHash('sha256').update(s, 'utf8').digest('hex')); });
-test('sha256: astral-plane input (surrogate pair) matches node:crypto', () => { const s = 'x\u{1f600}y'; assert.equal(L.sha256(s), crypto.createHash('sha256').update(s, 'utf8').digest('hex')); });
+test('sha256: astral-plane input (surrogate pair) matches node:crypto', () => {
+  const s = 'x\u{1f600}y';
+  assert.equal(L.sha256(s), crypto.createHash('sha256').update(s, 'utf8').digest('hex'));
+  const emoji = '\u{1f600}';
+  assert.equal(C.codePointSlice(emoji.repeat(20), 8), emoji.repeat(8));
+  assert.equal(Array.from(C.codePointSlice(emoji.repeat(20), 8)).length, 8);
+});
 test('sha256: deterministic across repeated calls', () => assert.equal(L.sha256('same input'), L.sha256('same input')));
 test('sha256: output is 64 lowercase hex chars', () => assert.match(L.sha256('anything'), /^[0-9a-f]{64}$/));
 test('sha256: accepts non-string input without throwing', () => { assert.match(L.sha256(12345), /^[0-9a-f]{64}$/); assert.match(L.sha256(null), /^[0-9a-f]{64}$/); assert.match(L.sha256(undefined), /^[0-9a-f]{64}$/); });
@@ -469,6 +476,11 @@ test('verify: rejects a payload with an extra field added after stamping', () =>
   const p = JSON.parse(JSON.stringify(L.payloadFor(ST, 'en')));
   p.extra = 'injected';
   assert.equal(L.verify(p), false);
+  const raw = JSON.stringify(L.payloadFor(ST, 'en')).replace('{', '{"__proto__":{"polluted":true},');
+  const hostile = JSON.parse(raw);
+  assert.equal(Object.hasOwn(hostile, '__proto__'), true);
+  assert.equal(L.verify(hostile), false);
+  assert.equal({}.polluted, undefined);
 });
 test('verify: tamperedCopy only flips one row', () => {
   const p = L.payloadFor(ST, 'en');
@@ -510,9 +522,18 @@ test('CSV export: row values are the enums, never localized labels', () => {
   assert.match(csv, /,talk-now|option|upcoming|info|past,/);
   assert.match(csv, /,(same|differs),(yes|no)/);
 });
-test('CSV cell: formula injection =CMD() is neutralized', () => assert.equal(L.csvCell('=CMD()'), "'=CMD()"));
+test('CSV cell: formula injection =CMD() is neutralized', () => {
+  assert.equal(L.csvCell('=CMD()'), "'=CMD()");
+  assert.equal(L.csvCell('\u200B=CMD()'), "'\u200B=CMD()");
+  assert.equal(L.csvCell('\u00A0+CMD()'), "'\u00A0+CMD()");
+  assert.equal(L.csvCell(' \uFEFF@cmd'), "' \uFEFF@cmd");
+  assert.equal(L.csvCell('\uFF1D2+2'), "'\uFF1D2+2");
+});
 test('CSV cell: leading + is neutralized', () => assert.equal(L.csvCell('+1'), "'+1"));
-test('CSV cell: leading - is neutralized', () => assert.equal(L.csvCell('-3'), "'-3"));
+test('CSV cell: leading - is neutralized', () => {
+  assert.equal(L.csvCell('-3'), "'-3");
+  assert.equal(L.csvCell(-3), '-3');
+});
 test('CSV cell: leading @ is neutralized', () => assert.equal(L.csvCell('@x'), "'@x"));
 test('CSV cell: comma-containing text is quoted', () => assert.equal(L.csvCell('a,b'), '"a,b"'));
 test('CSV cell: embedded quotes are doubled', () => assert.equal(L.csvCell('say "hi"'), '"say ""hi"""'));

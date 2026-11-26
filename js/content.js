@@ -24,6 +24,9 @@
   function fmt(str, vars) {
     return String(str).replace(/\{(\w+)\}/g, function (m, k) { return vars && vars[k] != null ? vars[k] : m; });
   }
+  function codePointSlice(value, max) {
+    return Array.from(String(value)).slice(0, max).join('');
+  }
   var NCI_NAME = { en: 'National Cancer Institute', es: 'Instituto Nacional del Cáncer' };
   var ACS_NAME = { en: 'American Cancer Society', es: 'Sociedad Americana Contra el Cáncer (en inglés)' };
 
@@ -470,7 +473,8 @@
     CARDS: CARDS, DEMO_FAMILY: DEMO_FAMILY, demoFamily: demoFamily, HABITS: HABITS, HABITS_ES: HABITS_ES, RESOURCES: RESOURCES, PROGRESS: PROGRESS, LANGS: LANGS,
     STARTER: STARTER, TOPIC_PHRASES: TOPIC_PHRASES, QUESTIONS: QUESTIONS, SHEET: SHEET, SHEET_STATUS: SHEET_STATUS,
     card: card, habits: habits, resources: resources, progressLabel: progressLabel,
-    starter: starter, joinList: joinList, questions: questions, sanitizePerson: sanitizePerson, buildICS: buildICS, checkupSheet: checkupSheet
+    starter: starter, joinList: joinList, questions: questions, sanitizePerson: sanitizePerson, buildICS: buildICS, checkupSheet: checkupSheet,
+    codePointSlice: codePointSlice
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ScreenTalkContent = api;
