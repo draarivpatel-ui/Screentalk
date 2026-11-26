@@ -59,25 +59,42 @@ def game_done(pg):
     check('game reached its end screen', pg.is_visible('#game-restart'))
 
 STATES = [empty, form_errors, demo_family, editing, talk, custom_risk, rh_question, rh_feedback, rh_result, game_feedback, game_done]
+kw = {'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}
+# AXE_STATES=390:en,1280:es runs a slice of the sweep (useful on a loaded machine or in CI).
+ONLY = [x.strip() for x in os.environ.get('AXE_STATES', '').split(',') if x.strip()]
+NAMES = [x.strip() for x in os.environ.get('AXE_NAMES', '').split(',') if x.strip()]
 with sync_playwright() as p:
-    kw = {'executable_path': os.environ['CHROME_PATH']} if os.environ.get('CHROME_PATH') else {}
     b = p.chromium.launch(**kw)
     for vw in (390, 1280):
         for L in ('en', 'es'):
+            if ONLY and f'{vw}:{L}' not in ONLY: continue
             for fn in STATES:
+                if NAMES and fn.__name__ not in NAMES: continue
                 tag = f'{vw}-{L} {fn.__name__}'
-                ctx = b.new_context(viewport={'width': vw, 'height': 900}, bypass_csp=True); pg = ctx.new_page(); errs = []
-                pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
-                pg.goto(APP); pg.evaluate('localStorage.clear()'); pg.goto(APP + ('?lang=es' if L == 'es' else ''))
-                if L == 'es' and pg.evaluate('document.documentElement.lang') != 'es': setlang(pg, 'es')
-                try: fn(pg)
-                except Exception as e: check(f'[{tag}] state reached', False, str(e)[:160]); ctx.close(); continue
-                axe(pg, tag); overflow(pg, tag)
-                other = 'en' if L == 'es' else 'es'
-                setlang(pg, other); axe(pg, f'{tag} ->{other}')
-                check(f'[{tag}] <html lang> follows switch', pg.evaluate('document.documentElement.lang') == other)
-                check(f'[{tag}] no page errors', not errs, errs[:2])
-                ctx.close()
-    b.close()
+                # Headless Chromium is sometimes reaped mid-sweep on a busy machine. A fresh
+                # browser keeps the sweep going; the interrupted state runs once more.
+                for attempt in (0, 1):
+                    if not b.is_connected(): b = p.chromium.launch(**kw)
+                    ctx = b.new_context(viewport={'width': vw, 'height': 900}, bypass_csp=True); pg = ctx.new_page(); errs = []
+                    pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('dialog', lambda d: d.accept())
+                    try:
+                        pg.goto(APP); pg.evaluate('localStorage.clear()'); pg.goto(APP + ('?lang=es' if L == 'es' else ''))
+                        if L == 'es' and pg.evaluate('document.documentElement.lang') != 'es': setlang(pg, 'es')
+                        fn(pg)
+                        axe(pg, tag); overflow(pg, tag)
+                        other = 'en' if L == 'es' else 'es'
+                        setlang(pg, other); axe(pg, f'{tag} ->{other}')
+                        check(f'[{tag}] <html lang> follows switch', pg.evaluate('document.documentElement.lang') == other)
+                        check(f'[{tag}] no page errors', not errs, errs[:2])
+                    except Exception as e:
+                        try: ctx.close()
+                        except Exception: pass
+                        if not b.is_connected() and attempt == 0: continue
+                        check(f'[{tag}] state reached', False, str(e)[:160])
+                        break
+                    try: ctx.close()
+                    except Exception: pass
+                    break
+    if b.is_connected(): b.close()
 print(f'\n{passed} passed, {failed} failed')
 sys.exit(1 if failed else 0)

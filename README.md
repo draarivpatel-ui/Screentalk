@@ -138,7 +138,7 @@ python3 tests/axe_baseline_test.py  # 12 checks: WCAG 2.2 AA + best-practice axe
 python3 tests/axe_states_test.py  # 224 checks: axe-core 0 violations in 11 states (empty, form errors, demo family, editing, starter, high-risk person, rehearsal question/feedback/result, game feedback/end) x 390/1280 px x EN/ES, again after switching language mid-flow
 ```
 
-Last run Nov 22, 2026: **421/421 unit tests passing and 246/246 browser checks passing (Chromium, run earlier Oct 12)**. GitHub Actions (`.github/workflows/tests.yml`) runs both suites on every push to `main`.
+Last run Nov 25, 2026: **421/421 unit tests passing**, and 246/246 end-to-end checks, 65/65 edge checks, 12/12 axe baseline checks and 224/224 axe state checks passing (the state sweep can be sliced with `AXE_STATES=390:en` and `AXE_NAMES=rh_feedback` on a busy machine). GitHub Actions (`.github/workflows/tests.yml`) runs both suites on every push to `main`.
 
 ### Deploy on GitHub Pages
 
