@@ -18,7 +18,7 @@ Built by Aariv Patel for the [2026 International CodeTheCure Hackathon](https://
 
 ## Why I built it
 
-Screening tests can find some cancers early, before symptoms show up, when they are much easier to treat. ACS publishes clear guidelines on who should talk with a provider about which test and when, but the adults those guidelines are written for often put off checkups because they are busy, nervous, or assume no symptoms means nothing is wrong. In high school, we learn about prevention in health and biology and often look up medical info for our parents or grandparents, yet we do not have a practical way to turn a dense guideline page into a normal conversation at the dinner table.
+Screening tests can find some cancers early, before symptoms show up, when they are much easier to treat. ACS publishes clear guidelines on who should talk with a provider about which test and when, but the adults those guidelines are written for often put off checkups because they are busy, nervous, or assume no symptoms means nothing is wrong. In school, many of us learn about prevention in health and biology and often look up medical info for our parents or grandparents, yet we do not have a practical way to turn a dense guideline page into a normal conversation at the dinner table.
 
 ## Features
 
