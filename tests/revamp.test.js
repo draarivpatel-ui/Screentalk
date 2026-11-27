@@ -28,6 +28,9 @@ test('canonical serialization drops undefined object fields like JSON', () => {
 test('canonical serialization rejects cyclic input instead of recursing forever', () => {
   const x = {}; x.self = x;
   assert.throws(() => L.canonical(x), /cyclic/i);
+  let deep = 0;
+  for (let i = 0; i < 5000; i++) deep = { a: deep };
+  assert.equal(L.canonical(deep).length, 6 * 5000 + 1, 'deep input serializes without a stack overflow');
 });
 
 test('sha256 handles unpaired surrogate input without throwing', () => {

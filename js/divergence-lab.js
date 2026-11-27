@@ -363,21 +363,48 @@
   }
 
   // ---------- Canonical JSON (sorted keys, so the digest is stable) ----------
-  function canonical(v, seen) {
-    if (v === undefined || typeof v === 'function') return undefined;
-    if (v === null || typeof v !== 'object') return JSON.stringify(v);
-    seen = seen || [];
-    if (seen.indexOf(v) >= 0) throw new Error('cyclic structure cannot be canonicalized');
-    seen.push(v);
-    var out;
-    if (Array.isArray(v)) {
-      out = '[' + v.map(function (x) { var c = canonical(x, seen); return c === undefined ? 'null' : c; }).join(',') + ']';
-    } else {
-      var keys = Object.keys(v).filter(function (k) { return canonical(v[k], seen) !== undefined; }).sort();
-      out = '{' + keys.map(function (k) { return JSON.stringify(k) + ':' + canonical(v[k], seen); }).join(',') + '}';
+  // Iterative so a deeply nested value cannot overflow the call stack; cycles are rejected.
+  function canonical(root) {
+    function prim(v) {
+      if (v === undefined || typeof v === 'function') return { drop: true };
+      if (v === null || typeof v !== 'object') return { text: JSON.stringify(v) };
+      return null;
     }
-    seen.pop();
-    return out;
+    var first = prim(root);
+    if (first) return first.drop ? undefined : first.text;
+    var active = [], stack = [{ v: root, keys: null, i: 0, parts: null, prefix: '' }], answer = '';
+    function emit(text) {
+      var parent = stack[stack.length - 1];
+      if (!parent) { answer = text; return; }
+      parent.parts.push(parent.prefix + text);
+      parent.prefix = '';
+    }
+    while (stack.length) {
+      var fr = stack[stack.length - 1];
+      if (fr.keys === null) {
+        if (active.indexOf(fr.v) >= 0) throw new Error('cyclic structure cannot be canonicalized');
+        active.push(fr.v);
+        fr.keys = Array.isArray(fr.v) ? true : Object.keys(fr.v).sort();
+        fr.parts = [];
+      }
+      if (fr.keys === true) {
+        if (fr.i < fr.v.length) {
+          var av = fr.v[fr.i++], ap = prim(av);
+          if (ap) { if (!ap.drop) emit(ap.text); else emit('null'); }
+          else stack.push({ v: av, keys: null, i: 0, parts: null, prefix: '' });
+          continue;
+        }
+        active.pop(); stack.pop(); emit('[' + fr.parts.join(',') + ']'); continue;
+      }
+      if (fr.i < fr.keys.length) {
+        var key = fr.keys[fr.i++], ov = fr.v[key], op = prim(ov);
+        if (op) { if (!op.drop) emit(JSON.stringify(key) + ':' + op.text); }
+        else { fr.prefix = JSON.stringify(key) + ':'; stack.push({ v: ov, keys: null, i: 0, parts: null, prefix: '' }); }
+        continue;
+      }
+      active.pop(); stack.pop(); emit('{' + fr.parts.join(',') + '}');
+    }
+    return answer;
   }
 
   // ---------- Guideline brief exporter ----------
