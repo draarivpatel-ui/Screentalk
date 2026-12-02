@@ -1,6 +1,6 @@
 # ScreenTalk
 
-**Live demo:** https://aariv.me/Screentalk/ · Spanish: https://aariv.me/Screentalk/?lang=es
+**Live demo:** https://aariv.xyz/Screentalk/ · Spanish: https://aariv.xyz/Screentalk/?lang=es
 
 ScreenTalk shows which cancer screening guidelines apply to each adult in your family and helps you bring it up with them.
 
@@ -142,7 +142,7 @@ Last run Nov 25, 2026: **421/421 unit tests passing**, and 246/246 end-to-end ch
 
 ### Deploy on GitHub Pages
 
-Repo **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `(root)` -> Save**. The site is served at `https://aariv.me/Screentalk/` (custom domain for `draarivpatel-ui.github.io`).
+Repo **Settings -> Pages -> Build and deployment -> Deploy from a branch -> `main` / `(root)` -> Save**. The site is served at `https://aariv.xyz/Screentalk/` (custom domain for `draarivpatel-ui.github.io`).
 
 ## Data sources
 
