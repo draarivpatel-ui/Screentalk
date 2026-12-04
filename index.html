@@ -53,25 +53,38 @@
     <section class="hero" id="top">
       <div class="hero-text">
         <h1 data-i18n-html="heroH1">Help your family get cancer screening on time</h1>
-        <p class="lead" data-i18n="heroLead">Screening tests can find some cancers early, before symptoms, when they are easier to treat. Add the adults in your family and ScreenTalk shows which American Cancer Society (ACS) guidelines apply to each of them. Then it helps you bring it up.</p>
-        <p class="hero-stat" data-i18n-html="heroStat">In 2022, only 61% of U.S. adults ages 45 to 75 were up to date with colorectal cancer screening, so about 4 in 10 were behind (<a href="https://www.cdc.gov/nccdphp/priorities/colorectal-cancer.html" target="_blank" rel="noopener noreferrer">CDC</a>).</p>
+        <p class="lead" data-i18n="heroLead">Families need a clear way to turn differing cancer screening guidelines into questions for their healthcare provider.</p>
         <div class="hero-actions">
-          <a class="btn primary" href="#plan" data-i18n="heroBtnPlan">Build my family plan</a>
+          <button type="button" id="judge-demo-btn" class="btn primary" aria-controls="judge-proof" data-i18n="judgeBtn">Run 30s Judge Demo</button>
+          <a class="btn ghost" href="#plan" data-i18n="heroBtnPlan">Build my family plan</a>
           <a class="btn ghost" href="#game" data-i18n="heroBtnGame">Play Myth or Fact</a>
         </div>
+        <p class="hero-stat" data-i18n-html="heroStat">In 2022, only 61% of U.S. adults ages 45 to 75 were up to date with colorectal cancer screening, so about 4 in 10 were behind (<a href="https://www.cdc.gov/nccdphp/priorities/colorectal-cancer.html" target="_blank" rel="noopener noreferrer">CDC</a>).</p>
         <ul class="trust">
           <li><span data-i18n="trust1">Nothing leaves your device</span></li>
           <li><span data-i18n="trust2">Every fact links to ACS, NCI, or CDC</span></li>
           <li><span data-i18n="trust3">Education, not a diagnosis</span></li>
         </ul>
       </div>
-      <aside class="hero-card" aria-label="How it works" data-i18n-attr="aria-label:howAria">
-        <ol>
-          <li data-i18n-html="how1"><strong>Add family members</strong> by nickname and age. No names, no accounts.</li>
-          <li data-i18n-html="how2"><strong>See what ACS recommends</strong> for each person: talk now, a choice to discuss, or coming up later.</li>
-          <li data-i18n-html="how3"><strong>Get a conversation starter</strong> you can say at dinner or send as a text.</li>
-          <li data-i18n-html="how4"><strong>Print a one-page checkup sheet</strong> for each person, with questions and blanks to fill in at the appointment.</li>
-        </ol>
+      <aside id="judge-proof" class="hero-card judge-proof" aria-labelledby="judge-proof-title">
+        <h2 id="judge-proof-title" data-i18n="judgeTitle">Family guideline proof</h2>
+        <div id="judge-proof-output" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="judge-proof-title">
+          <p data-i18n="judgeIdle">Run the demo to find conversation topics and guideline differences for a made-up family.</p>
+        </div>
+        <p class="judge-proof-note" data-i18n="judgeNote">Made-up family only. Your saved plan stays untouched. Education, not medical advice.</p>
+        <details id="judge-evidence" class="hidden">
+          <summary data-i18n="judgeEvidence">Read one guideline comparison</summary>
+          <div id="judge-evidence-body"></div>
+        </details>
+        <details>
+          <summary data-i18n="howAria">How it works</summary>
+          <ol>
+            <li data-i18n-html="how1"><strong>Add family members</strong> by nickname and age. No names, no accounts.</li>
+            <li data-i18n-html="how2"><strong>See what ACS recommends</strong> for each person: talk now, a choice to discuss, or coming up later.</li>
+            <li data-i18n-html="how3"><strong>Get a conversation starter</strong> you can say at dinner or send as a text.</li>
+            <li data-i18n-html="how4"><strong>Print a one-page checkup sheet</strong> for each person, with questions and blanks to fill in at the appointment.</li>
+          </ol>
+        </details>
       </aside>
     </section>
 

@@ -28,6 +28,7 @@
 
   // ---------- State ----------
   var state = load();
+  var judgeDemoActive = false;
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(STORE_KEY));
@@ -690,6 +691,40 @@
     resetForm(); renderAll(); renderHabits();
     announce(S('cleared'));
   });
+  function renderJudgeProof() {
+    var family = C.demoFamily(S('demoNames')).map(function (p) { return C.sanitizePerson(p, R.packYears); });
+    var results = family.map(function (p) { return evaluate(p); });
+    var summary = R.familySummary(family, L());
+    var differences = results.reduce(function (count, result) {
+      return count + result.topics.filter(function (topic) {
+        return (topic.status === R.STATUS.TALK_NOW || topic.status === R.STATUS.OPTION) && topic.uspstf && topic.uspstf.differs;
+      }).length;
+    }, 0);
+    $('judge-proof-output').replaceChildren(
+      el('p', { text: F('judgeSummary', { people: family.length, topics: summary.talkCount, upcoming: summary.upcomingCount }) }),
+      el('p', { class: 'judge-proof-verdict', text: differences ? F('judgeDiff', { n: differences }) : S('judgeSame') })
+    );
+    var person = family[0];
+    var result = results[0];
+    var topic = result.topics.find(function (t) { return t.key === 'breast'; });
+    var evidence = $('judge-evidence-body');
+    evidence.replaceChildren(
+      el('p', { class: 'judge-proof-verdict', text: F('judgePerson', { name: person.label, age: person.age, topic: topic.title }) }),
+      el('p', {}, [el('strong', { text: 'ACS' }), ' · ' + topic.summary]),
+      el('p', {}, [el('a', { href: L() === 'es' ? topic.sourceEs : topic.source, target: '_blank', rel: 'noopener noreferrer', text: S('readAcs') })]),
+      el('p', {}, [el('strong', { text: 'USPSTF' }), ' · ' + topic.uspstf.text]),
+      el('p', {}, [el('a', { href: topic.uspstf.source, target: '_blank', rel: 'noopener noreferrer', text: S('usLink') })])
+    );
+    result.notes.forEach(function (note) { evidence.appendChild(el('p', { class: 'judge-proof-note', text: note })); });
+    $('judge-evidence').classList.remove('hidden');
+  }
+
+  $('judge-demo-btn').addEventListener('click', function () {
+    judgeDemoActive = true;
+    renderJudgeProof();
+    $('judge-proof').scrollIntoView({ block: 'nearest' });
+  });
+
   $('demo-btn').addEventListener('click', function () {
     var names = S('demoNames');
     state.people = C.demoFamily(names).map(function (p) { p.id = uid(); return C.sanitizePerson(p, R.packYears); });
@@ -740,6 +775,7 @@
     showError('', null);
     if (again) { $('form-error').textContent = again[0]; again[1].setAttribute('aria-invalid', 'true'); }
     renderAll(); renderHabits(); renderResources(); renderGame();
+    if (judgeDemoActive) renderJudgeProof();
     if ($('print-date').textContent) $('print-date').textContent = today();
     announce(S('langChanged'));
     navCue();
