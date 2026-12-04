@@ -127,25 +127,28 @@ function fire(h, type, extra) {
     assert.doesNotMatch(csp, /worker-src/); // falls back to script-src 'self'
   });
 
-  await test('link preview: Open Graph + large Twitter card point at the live page and a 1280x800 screenshot in the repo', () => {
+  await test('link preview: Open Graph + large Twitter card point at the committed 1200x630 preview PNG', () => {
     const meta = k => (html.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]+)"')) || [])[1];
+    const image = 'https://aariv.xyz/Screentalk/docs/og-preview.png';
     assert.equal(meta('og:url'), 'https://aariv.xyz/Screentalk/');
+    assert.equal(meta('og:image'), image);
+    assert.equal(meta('twitter:image'), image);
     assert.equal(meta('twitter:card'), 'summary_large_image');
-    ['og:title', 'og:description', 'og:image:alt'].forEach(k => assert.ok((meta(k) || '').length > 20, k));
-    const img = meta('og:image'); assert.ok(img.startsWith(meta('og:url')), img);
-    const png = fs.readFileSync(path.join(ROOT, img.slice(meta('og:url').length)));
+    assert.equal(meta('og:image:type'), 'image/png');
+    assert.deepEqual([meta('og:image:width'), meta('og:image:height')], ['1200', '630']);
+    ['og:title', 'og:description', 'og:image:alt', 'twitter:image:alt'].forEach(k => assert.ok((meta(k) || '').length > 20, k));
+    const png = fs.readFileSync(path.join(ROOT, 'docs/og-preview.png'));
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [Number(meta('og:image:width')), Number(meta('og:image:height'))]);
-    assert.ok(png.length < 300e3, 'small enough for chat previews');
+    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+    assert.ok(png.length > 1000 && png.length < 300e3, 'present, not a stub, and small enough for chat previews');
   });
 
-  await test('link preview + README hero show the finished demo-family plan; every number in their captions is re-computed from the rules', () => {
+  await test('README hero shows the finished demo-family plan; every number in its caption is re-computed from the rules', () => {
     const R = require('../js/rules.js'); const C = require('../js/content.js');
-    const alt = (html.match(/<meta property="og:image:alt" content="([^"]+)"/) || [])[1];
     const readme = read('README.md'); const top = readme.slice(0, readme.indexOf('\n## '));
     const m = top.match(/!\[([^\]]+)\]\(docs\/hero\.png\)/);
     assert.ok(m, 'README opens with docs/hero.png before its first section');
-    assert.equal(m[1], alt, 'README alt text = link-preview alt text');
+    const alt = m[1];
     const fam = C.demoFamily(['Mom', 'Dad', 'Nana', 'Big sis']).map(p => C.sanitizePerson(p, R.packYears));
     const s = R.familySummary(fam, 'en');
     const moving = fam.filter(p => p.progress && p.progress !== 'not-started').length;

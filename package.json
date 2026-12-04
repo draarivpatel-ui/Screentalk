@@ -1,0 +1,10 @@
+{
+  "name": "screentalk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private family cancer-screening conversation planner",
+  "scripts": {
+    "test": "node tests/rules.test.js"
+  },
+  "license": "MIT"
+}
