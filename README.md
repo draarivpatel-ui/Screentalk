@@ -175,6 +175,10 @@ The app calls no external service at runtime: the plan comes from a deterministi
 
 ScreenTalk ships no third-party code, fonts, images or data files: it uses system fonts, its own CSS and JavaScript, and loads nothing from other sites. The guideline, myth and glossary content is written in the project's own words from the ACS, USPSTF, NCI, CDC and HealthCare.gov pages listed above, and each fact links to its source rather than copying the page. Test tooling only (runs in CI, never shipped to users): Playwright (Apache-2.0) and axe-core (MPL-2.0). Checked Oct 13, 2026.
 
+## AI assistance
+
+AI coding tools wrote most of the code and tests.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
